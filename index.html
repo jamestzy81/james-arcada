@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Arcadia — Gaming Vibes Landing</title>
+  <meta name="description" content="Aesthetic gaming landing page with neon/glitch effects, animated background, and interactive sections. Single-file HTML/CSS/JS ready for hosting." />
+  <style>
+    /* ========== Variables ========== */
+    :root{
+      --bg1: #050308;
+      --bg2: #0b1020;
+      --accent: #00f0ff;
+      --accent2: #ff2bdc;
+      --muted: #9aa0b2;
+      --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.02);
+      --radius: 16px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    /* ========== Reset ========== */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body,#app{height:100%}
+    body{
+      height:100%;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(0,240,255,0.06), transparent 6%),
+                  radial-gradient(900px 500px at 90% 90%, rgba(255,43,220,0.05), transparent 6%),
+                  linear-gradient(180deg,var(--bg1),var(--bg2));
+      color:#e7eefb;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-x:hidden;
+      padding:40px 24px;
+    }
+    /* ========== Canvas background (particles) ========== */
+    #bgCanvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+    /* ========== Layout ========== */
+    .container{position:relative;z-index:2;max-width:1100px;margin:0 auto}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+    .brand{display:flex;gap:14px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;box-shadow:0 6px 30px rgba(0,0,0,0.6);font-weight:800}
+    .logo span{font-family:monospace;color:#071018}
+    .title{font-size:16px;font-weight:700}
+    .subtitle{font-size:12px;color:var(--muted)}
+
+    nav{display:flex;gap:12px}
+    .nav-link{padding:10px 14px;border-radius:12px;background:transparent;border:1px solid rgba(255,255,255,0.03);font-size:14px;color:var(--muted)}
+    .nav-link.primary{background:linear-gradient(90deg,rgba(0,240,255,0.06),rgba(255,43,220,0.04));border:1px solid rgba(255,255,255,0.06);color:#eaffff}
+
+    /* ========== Hero ========== */
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:center;margin-bottom:36px}
+    .hero-card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:20px;padding:28px;backdrop-filter: blur(6px);box-shadow:0 8px 40px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+
+    .hero h1{font-size:36px;line-height:1.02;margin-bottom:10px}
+    .hero p{color:var(--muted);margin-bottom:18px}
+
+    .cta-row{display:flex;gap:12px}
+    .btn{padding:12px 18px;border-radius:12px;font-weight:700;border:0;cursor:pointer;letter-spacing:0.6px}
+    .btn.play{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#071018;box-shadow:0 8px 30px rgba(0,240,255,0.08), 0 18px 60px rgba(255,43,220,0.04);transform:translateZ(0)}
+    .btn.explore{background:transparent;border:1px solid rgba(255,255,255,0.05);color:var(--muted)}
+
+    /* Glitch heading */
+    .glitch{position:relative;display:inline-block}
+    .glitch::before, .glitch::after{content:attr(data-text);position:absolute;left:0;top:0;padding-right:6px}
+    .glitch::before{clip-path:polygon(0 0,100% 0,100% 45%,0 45%);transform:translate(2px,-2px);color:var(--accent);opacity:0.85}
+    .glitch::after{clip-path:polygon(0 55%,100% 55%,100% 100%,0 100%);transform:translate(-2px,2px);color:var(--accent2);opacity:0.8}
+
+    /* ========== Right preview mock ========== */
+    .mock{height:420px;border-radius:12px;overflow:hidden;position:relative;border:1px solid rgba(255,255,255,0.03)}
+    .mock iframe{width:100%;height:100%;border:0}
+    .mock .device-top{position:absolute;inset:12px;border-radius:8px;padding:8px;background:linear-gradient(180deg, rgba(0,0,0,0.25),transparent);display:flex;align-items:center;justify-content:space-between}
+    .mock .dots{display:flex;gap:6px}
+    .dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.08)}
+
+    /* ========== Features ========== */
+    .features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:34px}
+    .feature{background:var(--glass);padding:18px;border-radius:14px;border:1px solid rgba(255,255,255,0.02);min-height:110px}
+    .feature h3{margin-bottom:8px}
+    .feature p{color:var(--muted);font-size:13px}
+
+    /* ========== Gallery / cards ========== */
+    .gallery{display:flex;gap:14px;margin-bottom:28px}
+    .card{flex:1;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);min-height:140px;position:relative;overflow:hidden}
+    .card .accent-line{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent,var(--accent) 40%,transparent);opacity:0.06}
+
+    /* ========== Footer ========== */
+    footer{display:flex;align-items:center;justify-content:space-between;padding:18px;border-radius:12px;background:linear-gradient(180deg, rgba(0,0,0,0.12), rgba(0,0,0,0.06));border:1px solid rgba(255,255,255,0.02)}
+
+    /* ========== Responsive ========== */
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr}
+      .mock{height:320px}
+      .features{grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width:620px){
+      body{padding:20px 12px}
+      .features{grid-template-columns:1fr}
+      header{gap:12px;flex-direction:column;align-items:flex-start}
+      nav{flex-wrap:wrap}
+    }
+
+    /* subtle animations */
+    .pulse{animation:pulse 2.6s ease-in-out infinite}
+    @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+    .float{animation:floaty 6s ease-in-out infinite}
+    @keyframes floaty{0%{transform:translateY(0)}50%{transform:translateY(-10px)}100%{transform:translateY(0)}}
+
+    /* small utility */
+    .muted{color:var(--muted)}
+    .small{font-size:13px}
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <div class="container" id="app">
+    <header>
+      <div class="brand">
+        <div class="logo pulse"><span>AC</span></div>
+        <div>
+          <div class="title">Arcadia</div>
+          <div class="subtitle">Aesthetic gaming hub</div>
+        </div>
+      </div>
+      <nav>
+        <button class="nav-link">Home</button>
+        <button class="nav-link">Games</button>
+        <button class="nav-link">Events</button>
+        <button class="nav-link primary">Launch</button>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-card">
+        <h1><span class="glitch" data-text="WELCOME TO ARCADIA">WELCOME TO ARCADIA</span></h1>
+        <p class="small">Arcadia is a neon-charged landing page demo with gaming vibes — animated background, retro-glitch heading, neon CTAs, and space to embed your playable demo or portfolio.</p>
+
+        <div class="cta-row" style="margin-top:18px">
+          <button class="btn play" onclick="openDemo()">▶ Play Demo</button>
+          <button class="btn explore" onclick="scrollTo('#gallery')">Explore</button>
+        </div>
+
+        <div style="margin-top:20px;display:flex;gap:12px;align-items:center">
+          <div style="flex:1">
+            <div class="small muted">Next Live Event</div>
+            <div style="font-weight:800;margin-top:6px">Neon Nights — Sep 28</div>
+          </div>
+          <div style="width:160px;text-align:right">
+            <div class="small muted">Players online</div>
+            <div style="font-weight:800;margin-top:6px">1,264</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mock hero-card float">
+        <div class="device-top">
+          <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+          <div class="small muted">Preview</div>
+        </div>
+        <!-- Replace the src below with your hosted site or demo for live embed -->
+        <iframe srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset='utf-8'&gt;&lt;meta name='viewport' content='width=device-width,initial-scale=1'&gt;&lt;style&gt;body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,#061226,#0b0720);display:grid;place-items:center;height:100vh;color:#fff}h2{font-size:20px}small{color:#9aa0b2}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div&gt;&lt;h2&gt;Your Demo Here&lt;/h2&gt;&lt;small&gt;Host your playable demo and paste its URL in the iframe to embed&lt;/small&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;" title="Live preview"></iframe>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="feature hero-card">
+        <h3>Neon UI</h3>
+        <p>High-contrast neon gradients, bold CTAs and micro-animations to give a retro-future gaming look.</p>
+      </div>
+      <div class="feature hero-card">
+        <h3>Embed Friendly</h3>
+        <p>Designed so the right-side preview can be replaced with any hosted game or interactive demo (works with GitHub Pages / Netlify).</p>
+      </div>
+      <div class="feature hero-card">
+        <h3>Performance</h3>
+        <p>Lightweight, uses a single canvas for animated particle background and only essential JS so it stays fast.</p>
+      </div>
+    </section>
+
+    <section id="gallery" class="gallery">
+      <div class="card hero-card">
+        <div class="accent-line"></div>
+        <h4>Featured</h4>
+        <p class="muted small">Arcadia Royale — a PvP mini-battle with neon arenas. Embed the playable demo in the preview panel.</p>
+      </div>
+      <div class="card hero-card">
+        <h4>Community</h4>
+        <p class="muted small">Events, tournaments and drops. Great for landing pages announcing launches and signups.</p>
+      </div>
+      <div class="card hero-card">
+        <h4>Portfolio</h4>
+        <p class="muted small">Show your game screenshots, trailers, and links to builds or downloads.</p>
+      </div>
+    </section>
+
+    <footer>
+      <div class="small muted">© Arcadia — Built with ♥ for gamers</div>
+      <div class="small muted">Follow: Discord • Twitter • Twitch</div>
+    </footer>
+  </div>
+
+<script>
+// ===== Background particle field =====
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles=[];
+function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight}
+window.addEventListener('resize',resize);resize();
+class P{constructor(){this.reset()}reset(){this.x=Math.random()*W;this.y=Math.random()*H;this.r=0.6+Math.random()*2;this.vx=(Math.random()-0.5)*0.3;this.vy=(Math.random()-0.5)*0.3;this.life=20+Math.random()*80}move(){this.x+=this.vx;this.y+=this.vy;this.life--; if(this.x<0)this.x=W; if(this.x>W)this.x=0; if(this.y<0)this.y=H; if(this.y>H)this.y=0; if(this.life<=0)this.reset()}}
+for(let i=0;i<180;i++)particles.push(new P());
+function draw(){ctx.clearRect(0,0,W,H);
+  // subtle gradient overlay
+  for(let p of particles){
+    ctx.beginPath();
+    ctx.fillStyle = 'rgba(255,255,255,0.04)';
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fill();
+  }
+  // connect nearby
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const a=particles[i], b=particles[j];
+      const dx=a.x-b.x, dy=a.y-b.y; const d=dx*dx+dy*dy;
+      if(d<9000){ ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.strokeStyle='rgba(0,240,255,0.03)'; ctx.lineWidth=0.7; ctx.stroke(); }
+    }
+  }
+  particles.forEach(p=>p.move());
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+// ===== Small helpers =====
+function scrollTo(selector){
+  const el = document.querySelector(selector);
+  if(!el) return; el.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function openDemo(){
+  // default demo — replace iframe src in HTML with your hosted demo for permanent embed
+  const w = window.open('', '_blank');
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arcadia Demo</title><style>body{margin:0;background:#07020b;color:#fff;display:grid;place-items:center;height:100vh;font-family:Arial,sans-serif}button{padding:12px 18px;border-radius:10px;border:0;background:#00f0ff;color:#071018;font-weight:800}</style></head><body><div><h2>Demo window</h2><p style="opacity:.6">This is a demo launch — replace with your real game URL when hosting.</p><button onclick="location.reload()">Restart</button></div></body></html>');
+}
+</script>
+</body>
+</html>
